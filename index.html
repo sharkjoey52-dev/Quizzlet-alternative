@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Study Cards">
+<title>Study Cards</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, system-ui, sans-serif; margin: 0; background: #f4f6fb; color: #1d2433; min-height: 100vh; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.5rem; text-align: center; }
+  textarea { width: 100%; height: 180px; font-size: 1rem; padding: 10px; border-radius: 10px; border: 1px solid #ccd; }
+  button { font-size: 1rem; padding: 12px 16px; border: none; border-radius: 10px; background: #3b6cf6; color: white; margin: 4px; cursor: pointer; }
+  button.secondary { background: #e3e8f5; color: #1d2433; }
+  button.good { background: #2e9e5b; }
+  button.bad { background: #d9534f; }
+  .card { background: white; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.08); padding: 40px 20px; min-height: 220px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.4rem; cursor: pointer; margin: 16px 0; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; }
+  .hidden { display: none; }
+  .stats { text-align: center; color: #555; }
+  .hint { color: #666; font-size: 0.9rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Study Cards</h1>
+
+  <div id="editor" class="hidden">
+    <p>One card per line, written as <b>term - answer</b>:</p>
+    <textarea id="input" placeholder="Photosynthesis - Plants turning light into energy&#10;Mitochondria - Powerhouse of the cell"></textarea>
+    <div class="row">
+      <button id="startBtn">Start studying</button>
+      <button class="secondary" id="clearBtn">Clear all</button>
+    </div>
+  </div>
+
+  <div id="study" class="hidden">
+    <div class="stats" id="stats"></div>
+    <div class="card" id="card"></div>
+    <p class="hint">Tap the card to flip it</p>
+    <div class="row">
+      <button class="bad" id="notYetBtn">Not yet</button>
+      <button class="good" id="gotItBtn">Got it</button>
+    </div>
+    <div class="row">
+      <button class="secondary" id="flipBtn">Flip</button>
+      <button class="secondary" id="shuffleBtn">Shuffle</button>
+      <button class="secondary" id="resetBtn">Reset progress</button>
+      <button class="secondary" id="editBtn">Edit cards</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let cards = load();
+let queue = [];
+let showBack = false;
+
+function load() {
+  try { return JSON.parse(localStorage.getItem('studyCards')) || []; }
+  catch (e) { return []; }
+}
+
+function save() {
+  try { localStorage.setItem('studyCards', JSON.stringify(cards)); }
+  catch (e) { alert('Could not save progress on this device.'); }
+}
+
+function parseInput(text) {
+  return text.split('\n')
+    .map(l => l.trim())
+    .filter(l => l.includes(' - '))
+    .map(l => {
+      const i = l.indexOf(' - ');
+      return { front: l.slice(0, i).trim(), back: l.slice(i + 3).trim(), known: false };
+    });
+}
+
+function showEditor() {
+  $('editor').classList.remove('hidden');
+  $('study').classList.add('hidden');
+  $('input').value = cards.map(c => c.front + ' - ' + c.back).join('\n');
+}
+
+function showStudy() {
+  $('editor').classList.add('hidden');
+  $('study').classList.remove('hidden');
+  buildQueue();
+  showCurrent();
+}
+
+function buildQueue() {
+  queue = cards.filter(c => !c.known);
+}
+
+function showCurrent() {
+  const total = cards.length;
+  const known = cards.filter(c => c.known).length;
+  $('stats').textContent = known + ' of ' + total + ' known';
+  showBack = false;
+  const c = queue[0];
+  if (!c) {
+    $('card').textContent = total
+      ? 'All done! Tap Reset progress to study again.'
+      : 'No cards yet. Tap Edit cards to add some.';
+    return;
+  }
+  $('card').textContent = c.front;
+}
+
+function flip() {
+  const c = queue[0];
+  if (!c) return;
+  showBack = !showBack;
+  $('card').textContent = showBack ? c.back : c.front;
+}
+
+function gotIt() {
+  const c = queue[0];
+  if (!c) return;
+  c.known = true;
+  save();
+  queue.shift();
+  showCurrent();
+}
+
+function notYet() {
+  if (queue.length < 2) { showCurrent(); return; }
+  queue.push(queue.shift());
+  showCurrent();
+}
+
+function shuffle() {
+  for (let i = queue.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [queue[i], queue[j]] = [queue[j], queue[i]];
+  }
+  showCurrent();
+}
+
+function resetProgress() {
+  cards.forEach(c => c.known = false);
+  save();
+  buildQueue();
+  showCurrent();
+}
+
+$('startBtn').onclick = () => {
+  const parsed = parseInput($('input').value);
+  if (!parsed.length) {
+    alert('Add at least one line in the format: term - answer');
+    return;
+  }
+  // keep progress for cards that are still in the list
+  parsed.forEach(p => {
+    const old = cards.find(c => c.front === p.front && c.back === p.back);
+    if (old) p.known = old.known;
+  });
+  cards = parsed;
+  save();
+  showStudy();
+};
+
+$('clearBtn').onclick = () => {
+  if (confirm('Delete all cards?')) {
+    cards = [];
+    save();
+    showEditor();
+  }
+};
+
+$('flipBtn').onclick = flip;
+$('card').onclick = flip;
+$('gotItBtn').onclick = gotIt;
+$('notYetBtn').onclick = notYet;
+$('shuffleBtn').onclick = shuffle;
+$('resetBtn').onclick = resetProgress;
+$('editBtn').onclick = showEditor;
+
+if (cards.length) showStudy();
+else showEditor();
+</script>
+</body>
+</html>
