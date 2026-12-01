@@ -2,56 +2,263 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Study Cards">
 <title>Study Cards</title>
 <style>
+  :root {
+    --teal: #0f766e;
+    --teal-dark: #0b5a54;
+    --teal-soft: #d7f0ec;
+    --coral: #f0643c;
+    --coral-soft: #fde3da;
+    --green: #16a34a;
+    --ink: #1c2526;
+    --muted: #6b7678;
+    --paper: #fbf8f3;
+    --card: #ffffff;
+    --line: #e7e2d9;
+    --radius: 18px;
+  }
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, system-ui, sans-serif; margin: 0; background: #f4f6fb; color: #1d2433; min-height: 100vh; }
-  .wrap { max-width: 520px; margin: 0 auto; padding: 16px; }
-  h1 { font-size: 1.5rem; text-align: center; }
-  textarea { width: 100%; height: 180px; font-size: 1rem; padding: 10px; border-radius: 10px; border: 1px solid #ccd; }
-  button { font-size: 1rem; padding: 12px 16px; border: none; border-radius: 10px; background: #3b6cf6; color: white; margin: 4px; cursor: pointer; }
-  button.secondary { background: #e3e8f5; color: #1d2433; }
-  button.good { background: #2e9e5b; }
-  button.bad { background: #d9534f; }
-  .card { background: white; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.08); padding: 40px 20px; min-height: 220px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.4rem; cursor: pointer; margin: 16px 0; }
-  .row { display: flex; flex-wrap: wrap; justify-content: center; }
-  .hidden { display: none; }
-  .stats { text-align: center; color: #555; }
-  .hint { color: #666; font-size: 0.9rem; text-align: center; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    background: var(--teal);
+    color: #fff;
+    padding: 18px 16px 22px;
+    padding-top: calc(18px + env(safe-area-inset-top));
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(15, 118, 110, .25);
+  }
+  header h1 { margin: 0; font-size: 1.35rem; letter-spacing: .3px; }
+  header p { margin: 4px 0 0; font-size: .85rem; opacity: .85; }
+
+  main {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 18px 16px 40px;
+    padding-bottom: calc(40px + env(safe-area-inset-bottom));
+  }
+  .hidden { display: none !important; }
+
+  /* Editor */
+  .panel {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    padding: 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.04);
+  }
+  .panel h2 { margin: 0 0 4px; font-size: 1.1rem; }
+  .panel p.lead { margin: 0 0 12px; color: var(--muted); font-size: .92rem; }
+  .example {
+    display: inline-block;
+    background: var(--teal-soft);
+    color: var(--teal-dark);
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: .85rem;
+  }
+  textarea {
+    width: 100%;
+    min-height: 220px;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    resize: vertical;
+  }
+  textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft); }
+
+  /* Buttons */
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  button {
+    font: inherit;
+    font-size: .98rem;
+    font-weight: 600;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 12px;
+    background: var(--teal);
+    color: #fff;
+    cursor: pointer;
+    transition: transform .08s ease, background .15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:active { transform: scale(.97); }
+  button.ghost { background: #efece6; color: var(--ink); }
+  button.got { background: var(--green); }
+  button.notyet { background: var(--coral); }
+  .btns.grow button { flex: 1 1 0; min-width: 0; }
+
+  /* Study area */
+  .stats-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .9rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .stats-row strong { color: var(--ink); }
+  .progress {
+    height: 10px;
+    background: #e9e4da;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .progress > div {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--teal), #14a39a);
+    border-radius: 99px;
+    transition: width .35s ease;
+  }
+
+  .scene { perspective: 1200px; margin-bottom: 14px; }
+  .card {
+    position: relative;
+    min-height: 260px;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform .5s cubic-bezier(.2,.7,.2,1);
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 28px 22px;
+    border-radius: 22px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 30px rgba(0,0,0,.07);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    font-size: 1.45rem;
+    line-height: 1.35;
+    word-wrap: break-word;
+  }
+  .face.back {
+    transform: rotateY(180deg);
+    background: linear-gradient(160deg, #fff, var(--teal-soft));
+  }
+  .face .label {
+    position: absolute;
+    top: 14px;
+    left: 0;
+    right: 0;
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+  }
+  .face.back .label { color: var(--teal-dark); }
+  .hint { text-align: center; color: var(--muted); font-size: .85rem; margin: 6px 0 16px; }
+
+  .done {
+    text-align: center;
+    padding: 30px 20px;
+  }
+  .done .big { font-size: 2.4rem; }
+  .done h2 { margin: 8px 0 6px; font-size: 1.3rem; }
+  .done p { color: var(--muted); margin: 0 0 16px; }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
+  .tools button { padding: 9px 14px; font-size: .88rem; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 99px;
+    font-size: .9rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease;
+  }
+  .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
-<div class="wrap">
+<header>
   <h1>Study Cards</h1>
+  <p>Free flashcards. No account. Progress saved on this device.</p>
+</header>
 
-  <div id="editor" class="hidden">
-    <p>One card per line, written as <b>term - answer</b>:</p>
+<main>
+  <!-- Editor -->
+  <section id="editor" class="panel hidden">
+    <h2>Your cards</h2>
+    <p class="lead">One card per line, written as <span class="example">term - answer</span></p>
     <textarea id="input" placeholder="Photosynthesis - Plants turning light into energy&#10;Mitochondria - Powerhouse of the cell"></textarea>
-    <div class="row">
+    <div class="btns">
       <button id="startBtn">Start studying</button>
-      <button class="secondary" id="clearBtn">Clear all</button>
+      <button class="ghost" id="clearBtn">Clear all</button>
     </div>
-  </div>
+  </section>
 
-  <div id="study" class="hidden">
-    <div class="stats" id="stats"></div>
-    <div class="card" id="card"></div>
-    <p class="hint">Tap the card to flip it</p>
-    <div class="row">
-      <button class="bad" id="notYetBtn">Not yet</button>
-      <button class="good" id="gotItBtn">Got it</button>
+  <!-- Study -->
+  <section id="study" class="hidden">
+    <div class="stats-row">
+      <span id="stats"></span>
+      <span id="remaining"></span>
     </div>
-    <div class="row">
-      <button class="secondary" id="flipBtn">Flip</button>
-      <button class="secondary" id="shuffleBtn">Shuffle</button>
-      <button class="secondary" id="resetBtn">Reset progress</button>
-      <button class="secondary" id="editBtn">Edit cards</button>
+    <div class="progress"><div id="bar"></div></div>
+
+    <div class="scene" id="scene">
+      <div class="card" id="cardEl">
+        <div class="face front" id="front">
+          <span class="label">Term</span>
+          <span id="frontText"></span>
+        </div>
+        <div class="face back" id="back">
+          <span class="label">Answer</span>
+          <span id="backText"></span>
+        </div>
+      </div>
     </div>
-  </div>
-</div>
+    <p class="hint" id="hint">Tap the card to flip it</p>
+
+    <div class="btns grow">
+      <button class="notyet" id="notYetBtn">Not yet</button>
+      <button class="got" id="gotItBtn">Got it</button>
+    </div>
+
+    <div class="tools">
+      <button class="ghost" id="flipBtn">Flip</button>
+      <button class="ghost" id="shuffleBtn">Shuffle</button>
+      <button class="ghost" id="resetBtn">Reset progress</button>
+      <button class="ghost" id="editBtn">Edit cards</button>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -66,7 +273,15 @@ function load() {
 
 function save() {
   try { localStorage.setItem('studyCards', JSON.stringify(cards)); }
-  catch (e) { alert('Could not save progress on this device.'); }
+  catch (e) { toast('Could not save progress on this device.'); }
+}
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 1800);
 }
 
 function parseInput(text) {
@@ -96,26 +311,59 @@ function buildQueue() {
   queue = cards.filter(c => !c.known);
 }
 
-function showCurrent() {
+function setFlipped(on) {
+  showBack = on;
+  $('cardEl').classList.toggle('flipped', on);
+}
+
+function renderProgress() {
   const total = cards.length;
   const known = cards.filter(c => c.known).length;
-  $('stats').textContent = known + ' of ' + total + ' known';
-  showBack = false;
+  const pct = total ? Math.round((known / total) * 100) : 0;
+  $('stats').innerHTML = '<strong>' + known + '</strong> of ' + total + ' known';
+  $('remaining').textContent = queue.length + ' left';
+  $('bar').style.width = pct + '%';
+}
+
+function showCurrent() {
+  renderProgress();
+  setFlipped(false);
   const c = queue[0];
+  const hasCards = cards.length > 0;
+
   if (!c) {
-    $('card').textContent = total
-      ? 'All done! Tap Reset progress to study again.'
-      : 'No cards yet. Tap Edit cards to add some.';
+    $('scene').innerHTML = hasCards
+      ? '<div class="panel done"><div class="big">🎉</div><h2>All done!</h2><p>You got every card. Tap Reset progress to study again.</p></div>'
+      : '<div class="panel done"><div class="big">📝</div><h2>No cards yet</h2><p>Tap Edit cards to add some.</p></div>';
+    $('hint').classList.add('hidden');
+    $('gotItBtn').disabled = true;
+    $('notYetBtn').disabled = true;
+    $('flipBtn').disabled = true;
     return;
   }
-  $('card').textContent = c.front;
+
+  // restore card structure if it was replaced by the "done" message
+  if (!$('cardEl')) rebuildCard();
+  $('frontText').textContent = c.front;
+  $('backText').textContent = c.back;
+  $('hint').classList.remove('hidden');
+  $('gotItBtn').disabled = false;
+  $('notYetBtn').disabled = false;
+  $('flipBtn').disabled = false;
+}
+
+function rebuildCard() {
+  $('scene').innerHTML =
+    '<div class="card" id="cardEl">' +
+      '<div class="face front" id="front"><span class="label">Term</span><span id="frontText"></span></div>' +
+      '<div class="face back" id="back"><span class="label">Answer</span><span id="backText"></span></div>' +
+    '</div>';
+  $('cardEl').onclick = flip;
 }
 
 function flip() {
-  const c = queue[0];
-  if (!c) return;
-  showBack = !showBack;
-  $('card').textContent = showBack ? c.back : c.front;
+  if (!queue[0]) return;
+  setFlipped(!showBack);
 }
 
 function gotIt() {
@@ -128,7 +376,7 @@ function gotIt() {
 }
 
 function notYet() {
-  if (queue.length < 2) { showCurrent(); return; }
+  if (queue.length < 2) { setFlipped(false); return; }
   queue.push(queue.shift());
   showCurrent();
 }
@@ -139,6 +387,7 @@ function shuffle() {
     [queue[i], queue[j]] = [queue[j], queue[i]];
   }
   showCurrent();
+  toast('Shuffled');
 }
 
 function resetProgress() {
@@ -146,12 +395,13 @@ function resetProgress() {
   save();
   buildQueue();
   showCurrent();
+  toast('Progress reset');
 }
 
 $('startBtn').onclick = () => {
   const parsed = parseInput($('input').value);
   if (!parsed.length) {
-    alert('Add at least one line in the format: term - answer');
+    toast('Add at least one line: term - answer');
     return;
   }
   // keep progress for cards that are still in the list
@@ -172,8 +422,8 @@ $('clearBtn').onclick = () => {
   }
 };
 
+$('cardEl').onclick = flip;
 $('flipBtn').onclick = flip;
-$('card').onclick = flip;
 $('gotItBtn').onclick = gotIt;
 $('notYetBtn').onclick = notYet;
 $('shuffleBtn').onclick = shuffle;
