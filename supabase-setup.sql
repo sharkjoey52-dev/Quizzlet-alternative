@@ -71,6 +71,9 @@ begin
 end;
 $$;
 
+-- The trigger still works; this just stops the function being called directly from the web API
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
