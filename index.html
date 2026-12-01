@@ -16,6 +16,7 @@
     --coral: #f0643c;
     --coral-soft: #fde3da;
     --green: #16a34a;
+    --red: #c2410c;
     --ink: #1c2526;
     --muted: #6b7678;
     --paper: #fbf8f3;
@@ -24,34 +25,39 @@
     --radius: 18px;
   }
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
   body {
     margin: 0;
+    min-height: 100vh;
     font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
     background: var(--paper);
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
   }
+  .hidden { display: none !important; }
+
+  /* Header */
   header {
     background: var(--teal);
     color: #fff;
-    padding: 18px 16px 22px;
-    padding-top: calc(18px + env(safe-area-inset-top));
-    text-align: center;
+    padding: 16px 16px 20px;
+    padding-top: calc(16px + env(safe-area-inset-top));
     box-shadow: 0 4px 16px rgba(15, 118, 110, .25);
   }
-  header h1 { margin: 0; font-size: 1.35rem; letter-spacing: .3px; }
-  header p { margin: 4px 0 0; font-size: .85rem; opacity: .85; }
+  .hrow { max-width: 640px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  header h1 { margin: 0; font-size: 1.3rem; letter-spacing: .3px; }
+  header p { margin: 2px 0 0; font-size: .8rem; opacity: .85; }
+  .who { display: flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 600; min-width: 0; }
+  .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 110px; }
+  .who button { background: rgba(255,255,255,.2); color: #fff; padding: 7px 12px; font-size: .82rem; }
 
   main {
-    max-width: 560px;
+    max-width: 640px;
     margin: 0 auto;
     padding: 18px 16px 40px;
     padding-bottom: calc(40px + env(safe-area-inset-bottom));
   }
-  .hidden { display: none !important; }
 
-  /* Editor */
+  /* Panels and form controls */
   .panel {
     background: var(--card);
     border-radius: var(--radius);
@@ -59,8 +65,8 @@
     padding: 18px;
     box-shadow: 0 2px 10px rgba(0,0,0,.04);
   }
-  .panel h2 { margin: 0 0 4px; font-size: 1.1rem; }
-  .panel p.lead { margin: 0 0 12px; color: var(--muted); font-size: .92rem; }
+  .panel h2 { margin: 0 0 6px; font-size: 1.15rem; }
+  .lead { margin: 0 0 12px; color: var(--muted); font-size: .92rem; line-height: 1.45; }
   .example {
     display: inline-block;
     background: var(--teal-soft);
@@ -70,23 +76,24 @@
     font-family: ui-monospace, Menlo, monospace;
     font-size: .85rem;
   }
-  textarea {
+  label { display: block; font-weight: 600; font-size: .9rem; margin: 14px 0 6px; }
+  label .opt { font-weight: 400; color: var(--muted); }
+  input, select, textarea {
     width: 100%;
-    min-height: 220px;
     font: inherit;
     font-size: 1rem;
-    line-height: 1.5;
     padding: 12px;
     border-radius: 12px;
     border: 1.5px solid var(--line);
     background: #fff;
     color: var(--ink);
-    resize: vertical;
   }
-  textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft); }
+  textarea { line-height: 1.5; resize: vertical; min-height: 220px; }
+  textarea.short { min-height: 80px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft); }
 
   /* Buttons */
-  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
   button {
     font: inherit;
     font-size: .98rem;
@@ -97,183 +104,310 @@
     background: var(--teal);
     color: #fff;
     cursor: pointer;
-    transition: transform .08s ease, background .15s ease;
+    transition: transform .08s ease, background .15s ease, opacity .15s ease;
     -webkit-tap-highlight-color: transparent;
   }
   button:active { transform: scale(.97); }
+  button:disabled { opacity: .5; cursor: default; }
   button.ghost { background: #efece6; color: var(--ink); }
+  button.danger { background: var(--coral-soft); color: var(--red); }
   button.got { background: var(--green); }
   button.notyet { background: var(--coral); }
+  button.small { padding: 8px 12px; font-size: .85rem; }
   .btns.grow button { flex: 1 1 0; min-width: 0; }
 
-  /* Study area */
-  .stats-row {
+  /* Tabs / segmented controls */
+  .seg { display: flex; background: #efece6; border-radius: 14px; padding: 4px; gap: 4px; margin-bottom: 16px; }
+  .seg button { flex: 1; background: transparent; color: var(--muted); padding: 10px; box-shadow: none; }
+  .seg button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+
+  /* Folder chips */
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px; -webkit-overflow-scrolling: touch; }
+  .chip { flex: 0 0 auto; background: #fff; color: var(--ink); border: 1.5px solid var(--line); padding: 8px 14px; border-radius: 99px; font-size: .9rem; }
+  .chip.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .chip.add { background: transparent; border-style: dashed; color: var(--teal-dark); }
+  .folder-actions { display: flex; gap: 8px; margin-bottom: 12px; }
+
+  .toolbar { display: flex; gap: 10px; margin-bottom: 14px; }
+  .toolbar > * { flex: 1; }
+  form.search { display: flex; gap: 8px; margin-bottom: 14px; }
+  form.search input { flex: 1; }
+
+  /* Set list */
+  .item {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    font-size: .9rem;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.04);
+  }
+  .item-main { flex: 1; min-width: 0; cursor: pointer; }
+  .item-title { font-weight: 700; font-size: 1.02rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted); font-size: .82rem; margin-top: 5px; }
+  .badge {
+    font: inherit;
+    font-size: .74rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: #efece6;
     color: var(--muted);
-    margin-bottom: 8px;
   }
+  .badge.public { background: var(--teal-soft); color: var(--teal-dark); }
+  button.badge { cursor: pointer; }
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+  .empty .big { font-size: 2.2rem; }
+
+  /* Visibility picker */
+  .vis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .vis button {
+    background: #fff; color: var(--ink);
+    border: 2px solid var(--line);
+    text-align: left; padding: 12px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .vis button small { font-weight: 400; color: var(--muted); font-size: .78rem; }
+  .vis button.active { border-color: var(--teal); background: var(--teal-soft); }
+
+  /* Auth */
+  .authtabs { display: flex; background: #efece6; border-radius: 14px; padding: 4px; gap: 4px; margin-bottom: 8px; }
+  .authtabs button { flex: 1; background: transparent; color: var(--muted); }
+  .authtabs button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+  .msg { margin-top: 12px; font-size: .9rem; color: var(--red); min-height: 1.2em; }
+  .msg.ok { color: var(--green); }
+
+  /* Study */
+  .study-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .study-top .t { min-width: 0; }
+  #sTitle { font-weight: 700; font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #sMeta { color: var(--muted); font-size: .8rem; margin-top: 2px; }
+  .stats-row { display: flex; justify-content: space-between; align-items: center; font-size: .9rem; color: var(--muted); margin-bottom: 8px; }
   .stats-row strong { color: var(--ink); }
-  .progress {
-    height: 10px;
-    background: #e9e4da;
-    border-radius: 99px;
-    overflow: hidden;
-    margin-bottom: 18px;
-  }
-  .progress > div {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--teal), #14a39a);
-    border-radius: 99px;
-    transition: width .35s ease;
-  }
+  .progress { height: 10px; background: #e9e4da; border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+  .progress > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--teal), #14a39a); border-radius: 99px; transition: width .35s ease; }
 
   .scene { perspective: 1200px; margin-bottom: 14px; }
-  .card {
-    position: relative;
-    min-height: 260px;
-    cursor: pointer;
-    transform-style: preserve-3d;
-    transition: transform .5s cubic-bezier(.2,.7,.2,1);
-  }
+  .card { position: relative; min-height: 260px; cursor: pointer; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
   .card.flipped { transform: rotateY(180deg); }
   .face {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center;
-    padding: 28px 22px;
+    padding: 34px 22px 22px;
     border-radius: 22px;
     background: var(--card);
     border: 1px solid var(--line);
     box-shadow: 0 10px 30px rgba(0,0,0,.07);
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    font-size: 1.45rem;
-    line-height: 1.35;
-    word-wrap: break-word;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    font-size: 1.45rem; line-height: 1.35;
+    overflow: auto;
+    word-wrap: break-word; overflow-wrap: anywhere;
   }
-  .face.back {
-    transform: rotateY(180deg);
-    background: linear-gradient(160deg, #fff, var(--teal-soft));
-  }
-  .face .label {
-    position: absolute;
-    top: 14px;
-    left: 0;
-    right: 0;
-    font-size: .72rem;
-    text-transform: uppercase;
-    letter-spacing: 1.2px;
-    color: var(--muted);
-  }
+  .face.long { font-size: 1.1rem; }
+  .face.back { transform: rotateY(180deg); background: linear-gradient(160deg, #fff, var(--teal-soft)); }
+  .face .label { position: absolute; top: 14px; left: 0; right: 0; font-size: .72rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); }
   .face.back .label { color: var(--teal-dark); }
   .hint { text-align: center; color: var(--muted); font-size: .85rem; margin: 6px 0 16px; }
-
-  .done {
-    text-align: center;
-    padding: 30px 20px;
-  }
+  .done { text-align: center; padding: 30px 20px; margin-bottom: 14px; }
   .done .big { font-size: 2.4rem; }
-  .done h2 { margin: 8px 0 6px; font-size: 1.3rem; }
-  .done p { color: var(--muted); margin: 0 0 16px; }
-
+  .done h2 { margin: 8px 0 6px; }
+  .done p { color: var(--muted); margin: 0; }
   .tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
   .tools button { padding: 9px 14px; font-size: .88rem; }
+  .ref { margin-top: 20px; }
+  .ref h3 { margin: 0 0 6px; font-size: .95rem; }
+  .ref div { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .92rem; line-height: 1.5; }
+  .ref a { color: var(--teal-dark); }
 
+  /* Modal + toast */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 20; }
+  .modal { background: #fff; border-radius: var(--radius); padding: 20px; width: 100%; max-width: 380px; }
+  .modal h3 { margin: 0 0 12px; }
   .toast {
-    position: fixed;
-    left: 50%;
-    bottom: calc(24px + env(safe-area-inset-bottom));
-    transform: translateX(-50%);
-    background: var(--ink);
-    color: #fff;
-    padding: 10px 16px;
-    border-radius: 99px;
-    font-size: .9rem;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .2s ease;
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 99px; font-size: .9rem;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease; max-width: 90vw; text-align: center; z-index: 30;
   }
   .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Study Cards</h1>
-  <p>Free flashcards. No account. Progress saved on this device.</p>
+  <div class="hrow">
+    <div>
+      <h1>Study Cards</h1>
+      <p>Free flashcards. No subscriptions.</p>
+    </div>
+    <div id="who" class="who hidden">
+      <span id="whoName"></span>
+      <button id="logoutBtn">Log out</button>
+    </div>
+  </div>
 </header>
 
 <main>
-  <!-- Editor -->
-  <section id="editor" class="panel hidden">
-    <h2>Your cards</h2>
+  <!-- Setup message (shown until the Supabase keys are added) -->
+  <section id="v-setup" class="panel hidden">
+    <h2>One more setup step</h2>
+    <p class="lead">This app needs its database connected. Open <b>index.html</b> and paste your Supabase project URL and anon key into the two lines at the top of the script (<span class="example">SUPABASE_URL</span> and <span class="example">SUPABASE_ANON_KEY</span>).</p>
+  </section>
+
+  <!-- Log in / sign up -->
+  <section id="v-auth" class="panel hidden">
+    <div class="authtabs">
+      <button id="tabLogin" class="active" type="button">Log in</button>
+      <button id="tabSignup" type="button">Sign up</button>
+    </div>
+    <form id="authForm">
+      <div id="nameRow" class="hidden">
+        <label for="dname">Display name</label>
+        <input id="dname" maxlength="40" autocomplete="nickname" placeholder="What others see on your public sets">
+      </div>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="password">Password <span class="opt">(at least 6 characters)</span></label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <div class="btns"><button id="authBtn" type="submit">Log in</button></div>
+      <div id="authMsg" class="msg" role="alert"></div>
+    </form>
+  </section>
+
+  <!-- Library -->
+  <section id="v-library" class="hidden">
+    <div class="seg">
+      <button id="tabMine" type="button" class="active">My library</button>
+      <button id="tabExplore" type="button">Explore</button>
+    </div>
+    <div id="libBody"></div>
+  </section>
+
+  <!-- Set editor -->
+  <section id="v-edit" class="panel hidden">
+    <h2 id="editHead">New set</h2>
+    <label for="eTitle">Title</label>
+    <input id="eTitle" maxlength="120" placeholder="e.g. French: Les passe-temps">
+
+    <label for="eFolder">Folder</label>
+    <select id="eFolder"></select>
+
+    <label for="eRef">Reference <span class="opt">(link or note, optional)</span></label>
+    <textarea id="eRef" class="short" placeholder="e.g. Textbook p.42, or https://example.com/notes"></textarea>
+
+    <label>Who can see this set?</label>
+    <div class="vis">
+      <button type="button" id="visPrivate">🔒 Private<small>Only you</small></button>
+      <button type="button" id="visPublic">🌍 Public<small>Anyone with an account can find and copy it</small></button>
+    </div>
+
+    <label for="eCards">Cards</label>
     <p class="lead">One card per line, written as <span class="example">term - answer</span></p>
-    <textarea id="input" placeholder="Photosynthesis - Plants turning light into energy&#10;Mitochondria - Powerhouse of the cell"></textarea>
+    <textarea id="eCards" placeholder="Photosynthesis - Plants turning light into energy&#10;Mitochondria - Powerhouse of the cell"></textarea>
+
     <div class="btns">
-      <button id="startBtn">Start studying</button>
-      <button class="ghost" id="clearBtn">Clear all</button>
+      <button id="saveBtn" type="button">Save set</button>
+      <button id="cancelEdit" type="button" class="ghost">Cancel</button>
+      <button id="deleteSet" type="button" class="danger hidden">Delete set</button>
     </div>
   </section>
 
   <!-- Study -->
-  <section id="study" class="hidden">
+  <section id="v-study" class="hidden">
+    <div class="study-top">
+      <button id="backBtn" class="ghost small" type="button">← Back</button>
+      <div class="t">
+        <div id="sTitle"></div>
+        <div id="sMeta"></div>
+      </div>
+    </div>
+
     <div class="stats-row">
       <span id="stats"></span>
       <span id="remaining"></span>
     </div>
     <div class="progress"><div id="bar"></div></div>
 
-    <div class="scene" id="scene">
+    <div id="scene" class="scene">
       <div class="card" id="cardEl">
-        <div class="face front" id="front">
-          <span class="label">Term</span>
-          <span id="frontText"></span>
-        </div>
-        <div class="face back" id="back">
-          <span class="label">Answer</span>
-          <span id="backText"></span>
-        </div>
+        <div class="face front"><span class="label">Term</span><span id="frontText"></span></div>
+        <div class="face back"><span class="label">Answer</span><span id="backText"></span></div>
       </div>
+    </div>
+    <div id="doneBox" class="panel done hidden">
+      <div class="big" id="doneIcon">🎉</div>
+      <h2 id="doneTitle">All done!</h2>
+      <p id="doneText"></p>
     </div>
     <p class="hint" id="hint">Tap the card to flip it</p>
 
-    <div class="btns grow">
-      <button class="notyet" id="notYetBtn">Not yet</button>
-      <button class="got" id="gotItBtn">Got it</button>
+    <div class="btns grow" id="studyBtns">
+      <button class="notyet" id="notYetBtn" type="button">Not yet</button>
+      <button class="got" id="gotItBtn" type="button">Got it</button>
     </div>
 
     <div class="tools">
-      <button class="ghost" id="flipBtn">Flip</button>
-      <button class="ghost" id="shuffleBtn">Shuffle</button>
-      <button class="ghost" id="resetBtn">Reset progress</button>
-      <button class="ghost" id="editBtn">Edit cards</button>
+      <button class="ghost" id="flipBtn" type="button">Flip</button>
+      <button class="ghost" id="shuffleBtn" type="button">Shuffle</button>
+      <button class="ghost" id="resetBtn" type="button">Reset progress</button>
+      <button class="ghost hidden" id="studyEditBtn" type="button">Edit set</button>
+      <button class="ghost hidden" id="studyCopyBtn" type="button">Copy to my library</button>
+    </div>
+
+    <div id="refBox" class="panel ref hidden">
+      <h3>Reference</h3>
+      <div id="refText"></div>
     </div>
   </section>
 </main>
 
+<!-- Small text prompt (used for folder names) -->
+<div id="modal" class="overlay hidden">
+  <form id="mForm" class="modal">
+    <h3 id="mTitle"></h3>
+    <input id="mInput" maxlength="60" autocomplete="off">
+    <div class="btns">
+      <button type="submit">OK</button>
+      <button type="button" class="ghost" id="mCancel">Cancel</button>
+    </div>
+  </form>
+</div>
+
 <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
+// ====== PASTE YOUR SUPABASE DETAILS HERE ======
+const SUPABASE_URL = 'PASTE_YOUR_SUPABASE_URL';
+const SUPABASE_ANON_KEY = 'PASTE_YOUR_SUPABASE_ANON_KEY';
+// (The anon key is meant to be public. Your data is protected by the rules in supabase-setup.sql.)
+// ==============================================
+
 const $ = id => document.getElementById(id);
-let cards = load();
-let queue = [];
+const configured = /^https:\/\//.test(SUPABASE_URL) && !SUPABASE_ANON_KEY.startsWith('PASTE');
+let sb = null;
+let user = null;
+
+const S = { tab: 'mine', folder: 'all', folders: [], sets: [], explore: [], search: '' };
+let cur = null;        // set being studied: { set, cards, queue }
 let showBack = false;
+let editingId = null;  // id of set being edited, or null for a new set
+let editCards = [];    // cards that existed when the editor opened
+let editPublic = false;
 
-function load() {
-  try { return JSON.parse(localStorage.getItem('studyCards')) || []; }
-  catch (e) { return []; }
-}
-
-function save() {
-  try { localStorage.setItem('studyCards', JSON.stringify(cards)); }
-  catch (e) { toast('Could not save progress on this device.'); }
+/* ---------- helpers ---------- */
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (v === true) el.setAttribute(k, '');
+    else if (v !== false && v != null) el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid);
+  return el;
 }
 
 function toast(msg) {
@@ -281,34 +415,465 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove('show'), 1800);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2400);
 }
 
-function parseInput(text) {
+function linkify(text, container) {
+  container.replaceChildren();
+  text.split(/(https?:\/\/[^\s]+)/g).forEach((part, i) => {
+    if (i % 2 === 1) container.append(h('a', { href: part, target: '_blank', rel: 'noopener noreferrer' }, part));
+    else if (part) container.append(part);
+  });
+}
+
+function askText(title, initial) {
+  return new Promise(resolve => {
+    $('mTitle').textContent = title;
+    $('mInput').value = initial || '';
+    $('modal').classList.remove('hidden');
+    $('mInput').focus();
+    const done = value => {
+      $('modal').classList.add('hidden');
+      $('mForm').onsubmit = null;
+      $('mCancel').onclick = null;
+      resolve(value);
+    };
+    $('mForm').onsubmit = e => { e.preventDefault(); done($('mInput').value.trim() || null); };
+    $('mCancel').onclick = () => done(null);
+  });
+}
+
+function show(name) {
+  for (const v of ['setup', 'auth', 'library', 'edit', 'study']) {
+    $('v-' + v).classList.toggle('hidden', v !== name);
+  }
+  $('who').classList.toggle('hidden', !user);
+  window.scrollTo(0, 0);
+}
+
+function cardCount(s) {
+  return (s.cards && s.cards[0] && s.cards[0].count) || 0;
+}
+
+function parseCards(text) {
   return text.split('\n')
     .map(l => l.trim())
     .filter(l => l.includes(' - '))
     .map(l => {
       const i = l.indexOf(' - ');
-      return { front: l.slice(0, i).trim(), back: l.slice(i + 3).trim(), known: false };
+      return { front: l.slice(0, i).trim(), back: l.slice(i + 3).trim() };
+    })
+    .filter(c => c.front && c.back);
+}
+
+/* ---------- accounts ---------- */
+let authMode = 'login';
+function setAuthMode(mode) {
+  authMode = mode;
+  $('tabLogin').classList.toggle('active', mode === 'login');
+  $('tabSignup').classList.toggle('active', mode === 'signup');
+  $('nameRow').classList.toggle('hidden', mode !== 'signup');
+  $('authBtn').textContent = mode === 'login' ? 'Log in' : 'Create account';
+  $('password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+  setAuthMsg('');
+}
+
+function setAuthMsg(text, ok) {
+  $('authMsg').textContent = text;
+  $('authMsg').classList.toggle('ok', !!ok);
+}
+
+async function onAuthSubmit(e) {
+  e.preventDefault();
+  setAuthMsg('');
+  const email = $('email').value.trim();
+  const password = $('password').value;
+  $('authBtn').disabled = true;
+  try {
+    if (authMode === 'signup') {
+      if (password.length < 6) throw new Error('Password must be at least 6 characters.');
+      const { data, error } = await sb.auth.signUp({
+        email, password,
+        options: { data: { display_name: $('dname').value.trim() } }
+      });
+      if (error) throw error;
+      if (!data.session) {
+        setAuthMode('login');
+        setAuthMsg('Account created. Check your email to confirm it, then log in.', true);
+        return;
+      }
+      user = data.user;
+    } else {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      user = data.user;
+    }
+    $('password').value = '';
+    await enterApp();
+  } catch (err) {
+    setAuthMsg(err.message || 'Something went wrong. Try again.');
+  } finally {
+    $('authBtn').disabled = false;
+  }
+}
+
+async function logout() {
+  await sb.auth.signOut();
+  user = null;
+  cur = null;
+  S.folders = []; S.sets = []; S.explore = []; S.folder = 'all'; S.tab = 'mine';
+  setAuthMode('login');
+  show('auth');
+}
+
+async function enterApp() {
+  const { data } = await sb.from('profiles').select('display_name').eq('id', user.id).maybeSingle();
+  $('whoName').textContent = (data && data.display_name) || (user.email || '').split('@')[0];
+  await openLibrary();
+}
+
+/* ---------- library ---------- */
+async function loadMine() {
+  const [f, s] = await Promise.all([
+    sb.from('folders').select('*').order('name'),
+    sb.from('sets').select('*, cards(count)').eq('user_id', user.id).order('updated_at', { ascending: false })
+  ]);
+  if (f.error) toast(f.error.message);
+  if (s.error) toast(s.error.message);
+  S.folders = f.data || [];
+  S.sets = s.data || [];
+  if (S.folder !== 'all' && S.folder !== 'none' && !S.folders.some(x => x.id === S.folder)) S.folder = 'all';
+}
+
+async function loadExplore() {
+  let q = sb.from('sets')
+    .select('*, profiles(display_name), cards(count)')
+    .eq('is_public', true)
+    .neq('user_id', user.id)
+    .order('created_at', { ascending: false })
+    .limit(50);
+  if (S.search) q = q.ilike('title', '%' + S.search.replace(/[%,]/g, ' ') + '%');
+  const { data, error } = await q;
+  if (error) toast(error.message);
+  S.explore = data || [];
+}
+
+async function openLibrary() {
+  show('library');
+  await loadMine();
+  if (S.tab === 'explore') await loadExplore();
+  renderLibrary();
+}
+
+function renderLibrary() {
+  $('tabMine').classList.toggle('active', S.tab === 'mine');
+  $('tabExplore').classList.toggle('active', S.tab === 'explore');
+  const body = $('libBody');
+  body.replaceChildren();
+  if (S.tab === 'mine') renderMine(body); else renderExplore(body);
+}
+
+function chip(label, id) {
+  return h('button', {
+    type: 'button',
+    class: 'chip' + (S.folder === id ? ' active' : ''),
+    onclick: () => { S.folder = id; renderLibrary(); }
+  }, label);
+}
+
+function renderMine(body) {
+  body.append(h('div', { class: 'chips' },
+    chip('All', 'all'),
+    chip('Unfiled', 'none'),
+    S.folders.map(f => chip('📁 ' + f.name, f.id)),
+    h('button', { type: 'button', class: 'chip add', onclick: newFolder }, '+ Folder')
+  ));
+
+  if (S.folder !== 'all' && S.folder !== 'none') {
+    body.append(h('div', { class: 'folder-actions' },
+      h('button', { type: 'button', class: 'ghost small', onclick: renameFolder }, 'Rename folder'),
+      h('button', { type: 'button', class: 'danger small', onclick: deleteFolder }, 'Delete folder')
+    ));
+  }
+
+  body.append(h('div', { class: 'toolbar' },
+    h('button', { type: 'button', onclick: () => openEdit(null) }, '+ New set')
+  ));
+
+  const list = S.sets.filter(s =>
+    S.folder === 'all' ? true : S.folder === 'none' ? !s.folder_id : s.folder_id === S.folder);
+
+  if (!list.length) {
+    body.append(h('div', { class: 'empty' },
+      h('div', { class: 'big' }, '🗂️'),
+      h('p', null, S.sets.length ? 'No sets in here yet.' : 'No sets yet. Tap + New set to make your first one.')
+    ));
+    return;
+  }
+
+  list.forEach(s => {
+    const folder = S.folders.find(f => f.id === s.folder_id);
+    body.append(h('div', { class: 'item' },
+      h('div', { class: 'item-main', onclick: () => openStudy(s.id) },
+        h('div', { class: 'item-title' }, s.title),
+        h('div', { class: 'item-meta' },
+          cardCount(s) + ' cards',
+          h('button', {
+            type: 'button',
+            class: 'badge' + (s.is_public ? ' public' : ''),
+            title: 'Tap to change who can see this set',
+            onclick: ev => { ev.stopPropagation(); toggleVisibility(s); }
+          }, s.is_public ? '🌍 Public' : '🔒 Private'),
+          folder ? '📁 ' + folder.name : null
+        )
+      ),
+      h('button', { type: 'button', class: 'ghost small', onclick: () => openEdit(s.id) }, 'Edit')
+    ));
+  });
+}
+
+function renderExplore(body) {
+  const input = h('input', { type: 'search', placeholder: 'Search public sets by title', value: S.search });
+  body.append(h('form', {
+    class: 'search',
+    onsubmit: async e => { e.preventDefault(); S.search = input.value.trim(); await loadExplore(); renderLibrary(); }
+  }, input, h('button', { type: 'submit' }, 'Search')));
+
+  if (!S.explore.length) {
+    body.append(h('div', { class: 'empty' },
+      h('div', { class: 'big' }, '🌍'),
+      h('p', null, S.search ? 'No public sets match that search.' : 'No public sets from other people yet.')
+    ));
+    return;
+  }
+
+  S.explore.forEach(s => {
+    const author = s.profiles && s.profiles.display_name;
+    body.append(h('div', { class: 'item' },
+      h('div', { class: 'item-main', onclick: () => openStudy(s.id) },
+        h('div', { class: 'item-title' }, s.title),
+        h('div', { class: 'item-meta' }, cardCount(s) + ' cards', author ? 'by ' + author : null)
+      ),
+      h('button', { type: 'button', class: 'ghost small', onclick: () => copySet(s.id) }, 'Copy')
+    ));
+  });
+}
+
+async function toggleVisibility(s) {
+  const makePublic = !s.is_public;
+  if (makePublic && !confirm('Make "' + s.title + '" public? Anyone with an account will be able to find, study and copy it.')) return;
+  const { error } = await sb.from('sets').update({ is_public: makePublic }).eq('id', s.id);
+  if (error) return toast(error.message);
+  s.is_public = makePublic;
+  toast(makePublic ? 'Set is now public' : 'Set is now private');
+  renderLibrary();
+}
+
+/* ---------- folders ---------- */
+async function newFolder() {
+  const name = await askText('New folder name');
+  if (!name) return;
+  const { data, error } = await sb.from('folders').insert({ user_id: user.id, name }).select().single();
+  if (error) return toast(error.message);
+  S.folders.push(data);
+  S.folders.sort((a, b) => a.name.localeCompare(b.name));
+  S.folder = data.id;
+  renderLibrary();
+}
+
+async function renameFolder() {
+  const f = S.folders.find(x => x.id === S.folder);
+  if (!f) return;
+  const name = await askText('Rename folder', f.name);
+  if (!name || name === f.name) return;
+  const { error } = await sb.from('folders').update({ name }).eq('id', f.id);
+  if (error) return toast(error.message);
+  f.name = name;
+  S.folders.sort((a, b) => a.name.localeCompare(b.name));
+  renderLibrary();
+}
+
+async function deleteFolder() {
+  const f = S.folders.find(x => x.id === S.folder);
+  if (!f) return;
+  if (!confirm('Delete the folder "' + f.name + '"? Its sets are kept and move to Unfiled.')) return;
+  const { error } = await sb.from('folders').delete().eq('id', f.id);
+  if (error) return toast(error.message);
+  S.folders = S.folders.filter(x => x.id !== f.id);
+  S.sets.forEach(s => { if (s.folder_id === f.id) s.folder_id = null; });
+  S.folder = 'all';
+  renderLibrary();
+}
+
+/* ---------- set editor ---------- */
+function setVisibilityButtons() {
+  $('visPrivate').classList.toggle('active', !editPublic);
+  $('visPublic').classList.toggle('active', editPublic);
+}
+
+async function openEdit(id) {
+  editingId = id;
+  editCards = [];
+  const set = id ? S.sets.find(s => s.id === id) || (cur && cur.set.id === id ? cur.set : null) : null;
+
+  $('editHead').textContent = set ? 'Edit set' : 'New set';
+  $('eTitle').value = set ? set.title : '';
+  $('eRef').value = set ? set.reference : '';
+  $('eCards').value = '';
+  $('deleteSet').classList.toggle('hidden', !set);
+
+  const sel = $('eFolder');
+  sel.replaceChildren(h('option', { value: '' }, 'No folder'));
+  S.folders.forEach(f => sel.append(h('option', { value: f.id }, f.name)));
+  const preset = set ? set.folder_id : (S.folder !== 'all' && S.folder !== 'none' ? S.folder : '');
+  sel.value = preset || '';
+
+  editPublic = set ? !!set.is_public : false;
+  setVisibilityButtons();
+  show('edit');
+
+  if (set) {
+    const { data, error } = await sb.from('cards').select('*').eq('set_id', id).order('position');
+    if (error) return toast(error.message);
+    editCards = data || [];
+    $('eCards').value = editCards.map(c => c.front + ' - ' + c.back).join('\n');
+  }
+}
+
+async function saveSet() {
+  const title = $('eTitle').value.trim();
+  if (!title) return toast('Give your set a title');
+  const parsed = parseCards($('eCards').value);
+  if (!parsed.length) return toast('Add at least one card: term - answer');
+
+  $('saveBtn').disabled = true;
+  try {
+    const fields = {
+      title,
+      reference: $('eRef').value.trim(),
+      folder_id: $('eFolder').value || null,
+      is_public: editPublic,
+      updated_at: new Date().toISOString()
+    };
+
+    let setId = editingId;
+    if (setId) {
+      const { error } = await sb.from('sets').update(fields).eq('id', setId);
+      if (error) throw error;
+    } else {
+      const { data, error } = await sb.from('sets').insert({ ...fields, user_id: user.id }).select().single();
+      if (error) throw error;
+      setId = data.id;
+    }
+
+    // Keep existing cards that did not change (so your progress on them is kept)
+    const pool = editCards.slice();
+    const toInsert = [];
+    const toMove = [];
+    parsed.forEach((c, i) => {
+      const at = pool.findIndex(old => old.front === c.front && old.back === c.back);
+      if (at >= 0) {
+        const old = pool.splice(at, 1)[0];
+        if (old.position !== i) toMove.push({ id: old.id, position: i });
+      } else {
+        toInsert.push({ set_id: setId, front: c.front, back: c.back, position: i });
+      }
     });
+
+    if (pool.length) {
+      const { error } = await sb.from('cards').delete().in('id', pool.map(c => c.id));
+      if (error) throw error;
+    }
+    for (const m of toMove) {
+      const { error } = await sb.from('cards').update({ position: m.position }).eq('id', m.id);
+      if (error) throw error;
+    }
+    if (toInsert.length) {
+      const { error } = await sb.from('cards').insert(toInsert);
+      if (error) throw error;
+    }
+
+    toast('Saved');
+    await openLibrary();
+  } catch (err) {
+    toast(err.message || 'Could not save. Try again.');
+  } finally {
+    $('saveBtn').disabled = false;
+  }
 }
 
-function showEditor() {
-  $('editor').classList.remove('hidden');
-  $('study').classList.add('hidden');
-  $('input').value = cards.map(c => c.front + ' - ' + c.back).join('\n');
+async function deleteSet() {
+  if (!editingId) return;
+  const s = S.sets.find(x => x.id === editingId);
+  if (!confirm('Delete "' + (s ? s.title : 'this set') + '" and all its cards? This cannot be undone.')) return;
+  const { error } = await sb.from('sets').delete().eq('id', editingId);
+  if (error) return toast(error.message);
+  toast('Set deleted');
+  await openLibrary();
 }
 
-function showStudy() {
-  $('editor').classList.add('hidden');
-  $('study').classList.remove('hidden');
-  buildQueue();
+async function copySet(id) {
+  const [src, cs] = await Promise.all([
+    sb.from('sets').select('*').eq('id', id).single(),
+    sb.from('cards').select('front,back,position').eq('set_id', id).order('position')
+  ]);
+  if (src.error) return toast(src.error.message);
+  if (cs.error) return toast(cs.error.message);
+  const { data: ns, error } = await sb.from('sets').insert({
+    user_id: user.id,
+    title: src.data.title + ' (copy)',
+    description: src.data.description || '',
+    reference: src.data.reference || '',
+    is_public: false
+  }).select().single();
+  if (error) return toast(error.message);
+  if (cs.data.length) {
+    const rows = cs.data.map(c => ({ set_id: ns.id, front: c.front, back: c.back, position: c.position }));
+    const ins = await sb.from('cards').insert(rows);
+    if (ins.error) return toast(ins.error.message);
+  }
+  toast('Copied to your library (private)');
+  S.tab = 'mine';
+  S.folder = 'all';
+  await openLibrary();
+}
+
+/* ---------- study ---------- */
+async function openStudy(id) {
+  show('study');
+  $('sTitle').textContent = 'Loading…';
+  $('sMeta').textContent = '';
+  const { data: set, error } = await sb.from('sets').select('*, profiles(display_name)').eq('id', id).single();
+  if (error) { toast(error.message); return openLibrary(); }
+  const { data: cards, error: cerr } = await sb.from('cards').select('*').eq('set_id', id).order('position');
+  if (cerr) { toast(cerr.message); return openLibrary(); }
+
+  const known = new Set();
+  const ids = (cards || []).map(c => c.id);
+  if (ids.length) {
+    const { data: pr } = await sb.from('progress').select('card_id,known').in('card_id', ids);
+    (pr || []).forEach(p => { if (p.known) known.add(p.card_id); });
+  }
+
+  cur = { set, cards: (cards || []).map(c => ({ ...c, known: known.has(c.id) })), queue: [] };
+  cur.queue = cur.cards.filter(c => !c.known);
+
+  const mine = set.user_id === user.id;
+  $('sTitle').textContent = set.title;
+  const author = set.profiles && set.profiles.display_name;
+  $('sMeta').textContent = mine
+    ? (set.is_public ? '🌍 Public' : '🔒 Private')
+    : 'by ' + (author || 'someone') + ' · public';
+  $('studyEditBtn').classList.toggle('hidden', !mine);
+  $('studyCopyBtn').classList.toggle('hidden', mine);
+
+  if (set.reference) {
+    linkify(set.reference, $('refText'));
+    $('refBox').classList.remove('hidden');
+  } else {
+    $('refBox').classList.add('hidden');
+  }
   showCurrent();
-}
-
-function buildQueue() {
-  queue = cards.filter(c => !c.known);
 }
 
 function setFlipped(on) {
@@ -316,122 +881,124 @@ function setFlipped(on) {
   $('cardEl').classList.toggle('flipped', on);
 }
 
-function renderProgress() {
-  const total = cards.length;
-  const known = cards.filter(c => c.known).length;
-  const pct = total ? Math.round((known / total) * 100) : 0;
-  $('stats').innerHTML = '<strong>' + known + '</strong> of ' + total + ' known';
-  $('remaining').textContent = queue.length + ' left';
-  $('bar').style.width = pct + '%';
-}
-
 function showCurrent() {
-  renderProgress();
+  const total = cur.cards.length;
+  const known = cur.cards.filter(c => c.known).length;
+  $('stats').innerHTML = '';
+  $('stats').append(h('strong', null, String(known)), ' of ' + total + ' known');
+  $('remaining').textContent = cur.queue.length + ' left';
+  $('bar').style.width = (total ? Math.round(known / total * 100) : 0) + '%';
   setFlipped(false);
-  const c = queue[0];
-  const hasCards = cards.length > 0;
 
-  if (!c) {
-    $('scene').innerHTML = hasCards
-      ? '<div class="panel done"><div class="big">🎉</div><h2>All done!</h2><p>You got every card. Tap Reset progress to study again.</p></div>'
-      : '<div class="panel done"><div class="big">📝</div><h2>No cards yet</h2><p>Tap Edit cards to add some.</p></div>';
-    $('hint').classList.add('hidden');
-    $('gotItBtn').disabled = true;
-    $('notYetBtn').disabled = true;
-    $('flipBtn').disabled = true;
+  const c = cur.queue[0];
+  const live = !!c;
+  $('scene').classList.toggle('hidden', !live);
+  $('hint').classList.toggle('hidden', !live);
+  $('studyBtns').classList.toggle('hidden', !live);
+  $('flipBtn').disabled = !live;
+  $('shuffleBtn').disabled = !live;
+  $('doneBox').classList.toggle('hidden', live);
+
+  if (!live) {
+    if (total) {
+      $('doneIcon').textContent = '🎉';
+      $('doneTitle').textContent = 'All done!';
+      $('doneText').textContent = 'You know every card. Tap Reset progress to go again.';
+    } else {
+      $('doneIcon').textContent = '📝';
+      $('doneTitle').textContent = 'No cards yet';
+      $('doneText').textContent = 'This set has no cards.';
+    }
     return;
   }
 
-  // restore card structure if it was replaced by the "done" message
-  if (!$('cardEl')) rebuildCard();
   $('frontText').textContent = c.front;
   $('backText').textContent = c.back;
-  $('hint').classList.remove('hidden');
-  $('gotItBtn').disabled = false;
-  $('notYetBtn').disabled = false;
-  $('flipBtn').disabled = false;
-}
-
-function rebuildCard() {
-  $('scene').innerHTML =
-    '<div class="card" id="cardEl">' +
-      '<div class="face front" id="front"><span class="label">Term</span><span id="frontText"></span></div>' +
-      '<div class="face back" id="back"><span class="label">Answer</span><span id="backText"></span></div>' +
-    '</div>';
-  $('cardEl').onclick = flip;
+  $('cardEl').querySelector('.front').classList.toggle('long', c.front.length > 80);
+  $('cardEl').querySelector('.back').classList.toggle('long', c.back.length > 80);
 }
 
 function flip() {
-  if (!queue[0]) return;
-  setFlipped(!showBack);
+  if (cur && cur.queue[0]) setFlipped(!showBack);
 }
 
-function gotIt() {
-  const c = queue[0];
+async function gotIt() {
+  const c = cur && cur.queue[0];
   if (!c) return;
   c.known = true;
-  save();
-  queue.shift();
+  cur.queue.shift();
   showCurrent();
+  const { error } = await sb.from('progress').upsert({
+    user_id: user.id, card_id: c.id, known: true, updated_at: new Date().toISOString()
+  });
+  if (error) toast('Could not save progress: ' + error.message);
 }
 
 function notYet() {
-  if (queue.length < 2) { setFlipped(false); return; }
-  queue.push(queue.shift());
+  if (!cur || cur.queue.length < 1) return;
+  if (cur.queue.length > 1) cur.queue.push(cur.queue.shift());
   showCurrent();
 }
 
 function shuffle() {
-  for (let i = queue.length - 1; i > 0; i--) {
+  const q = cur.queue;
+  for (let i = q.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [queue[i], queue[j]] = [queue[j], queue[i]];
+    [q[i], q[j]] = [q[j], q[i]];
   }
   showCurrent();
   toast('Shuffled');
 }
 
-function resetProgress() {
-  cards.forEach(c => c.known = false);
-  save();
-  buildQueue();
+async function resetProgress() {
+  if (!cur) return;
+  const ids = cur.cards.map(c => c.id);
+  if (ids.length) {
+    const { error } = await sb.from('progress').delete().eq('user_id', user.id).in('card_id', ids);
+    if (error) return toast(error.message);
+  }
+  cur.cards.forEach(c => { c.known = false; });
+  cur.queue = cur.cards.slice();
   showCurrent();
   toast('Progress reset');
 }
 
-$('startBtn').onclick = () => {
-  const parsed = parseInput($('input').value);
-  if (!parsed.length) {
-    toast('Add at least one line: term - answer');
-    return;
-  }
-  // keep progress for cards that are still in the list
-  parsed.forEach(p => {
-    const old = cards.find(c => c.front === p.front && c.back === p.back);
-    if (old) p.known = old.known;
-  });
-  cards = parsed;
-  save();
-  showStudy();
-};
-
-$('clearBtn').onclick = () => {
-  if (confirm('Delete all cards?')) {
-    cards = [];
-    save();
-    showEditor();
-  }
-};
-
-$('cardEl').onclick = flip;
+/* ---------- wire up ---------- */
+$('cardEl').addEventListener('click', flip);
 $('flipBtn').onclick = flip;
 $('gotItBtn').onclick = gotIt;
 $('notYetBtn').onclick = notYet;
 $('shuffleBtn').onclick = shuffle;
 $('resetBtn').onclick = resetProgress;
-$('editBtn').onclick = showEditor;
+$('backBtn').onclick = openLibrary;
+$('studyEditBtn').onclick = () => openEdit(cur.set.id);
+$('studyCopyBtn').onclick = () => copySet(cur.set.id);
 
-if (cards.length) showStudy();
-else showEditor();
+$('tabLogin').onclick = () => setAuthMode('login');
+$('tabSignup').onclick = () => setAuthMode('signup');
+$('authForm').onsubmit = onAuthSubmit;
+$('logoutBtn').onclick = logout;
+
+$('tabMine').onclick = () => { S.tab = 'mine'; renderLibrary(); };
+$('tabExplore').onclick = async () => { S.tab = 'explore'; await loadExplore(); renderLibrary(); };
+
+$('visPrivate').onclick = () => { editPublic = false; setVisibilityButtons(); };
+$('visPublic').onclick = () => { editPublic = true; setVisibilityButtons(); };
+$('saveBtn').onclick = saveSet;
+$('cancelEdit').onclick = openLibrary;
+$('deleteSet').onclick = deleteSet;
+
+(async function start() {
+  if (!configured || !window.supabase) { show('setup'); return; }
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const { data } = await sb.auth.getSession();
+  if (data && data.session) {
+    user = data.session.user;
+    await enterApp();
+  } else {
+    show('auth');
+  }
+})();
 </script>
 </body>
 </html>
