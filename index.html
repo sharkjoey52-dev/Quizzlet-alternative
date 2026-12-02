@@ -4,9 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
+<meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Study Cards">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Study Cards</title>
 <style>
   :root {
@@ -21,8 +26,29 @@
     --muted: #6b7678;
     --paper: #fbf8f3;
     --card: #ffffff;
+    --surface: #ffffff;
+    --chip: #efece6;
+    --bar: #e9e4da;
     --line: #e7e2d9;
+    --seg-active: #ffffff;
     --radius: 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --teal-dark: #7fe0d3;
+      --teal-soft: #17433f;
+      --coral-soft: #4a2418;
+      --red: #ff9a73;
+      --ink: #e9efee;
+      --muted: #9aa8a6;
+      --paper: #101514;
+      --card: #1a2321;
+      --surface: #1f2927;
+      --chip: #26312e;
+      --bar: #2a3633;
+      --line: #2c3936;
+      --seg-active: #3d504b;
+    }
   }
   * { box-sizing: border-box; }
   body {
@@ -44,7 +70,7 @@
     box-shadow: 0 4px 16px rgba(15, 118, 110, .25);
   }
   .hrow { max-width: 640px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  header h1 { margin: 0; font-size: 1.3rem; letter-spacing: .3px; }
+  header h1 { margin: 0; font-size: 1.3rem; letter-spacing: .3px; cursor: pointer; }
   header p { margin: 2px 0 0; font-size: .8rem; opacity: .85; }
   .who { display: flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 600; min-width: 0; }
   .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 110px; }
@@ -77,7 +103,7 @@
     font-size: .85rem;
   }
   label { display: block; font-weight: 600; font-size: .9rem; margin: 14px 0 6px; }
-  label .opt { font-weight: 400; color: var(--muted); }
+  label .opt-note { font-weight: 400; color: var(--muted); }
   input, select, textarea {
     width: 100%;
     font: inherit;
@@ -85,12 +111,14 @@
     padding: 12px;
     border-radius: 12px;
     border: 1.5px solid var(--line);
-    background: #fff;
+    background: var(--surface);
     color: var(--ink);
   }
   textarea { line-height: 1.5; resize: vertical; min-height: 220px; }
   textarea.short { min-height: 80px; }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft); }
+  .count { margin-top: 6px; font-size: .82rem; color: var(--muted); }
+  .count.warn { color: var(--red); }
 
   /* Buttons */
   .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
@@ -109,7 +137,9 @@
   }
   button:active { transform: scale(.97); }
   button:disabled { opacity: .5; cursor: default; }
-  button.ghost { background: #efece6; color: var(--ink); }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--teal-soft); outline-offset: 2px; }
+  button.ghost { background: var(--chip); color: var(--ink); }
+  button.ghost.on { background: var(--teal-soft); color: var(--teal-dark); }
   button.danger { background: var(--coral-soft); color: var(--red); }
   button.got { background: var(--green); }
   button.notyet { background: var(--coral); }
@@ -117,13 +147,13 @@
   .btns.grow button { flex: 1 1 0; min-width: 0; }
 
   /* Tabs / segmented controls */
-  .seg { display: flex; background: #efece6; border-radius: 14px; padding: 4px; gap: 4px; margin-bottom: 16px; }
-  .seg button { flex: 1; background: transparent; color: var(--muted); padding: 10px; box-shadow: none; }
-  .seg button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+  .seg { display: flex; background: var(--chip); border-radius: 14px; padding: 4px; gap: 4px; margin-bottom: 16px; }
+  .seg button { flex: 1; background: transparent; color: var(--muted); padding: 10px; }
+  .seg button.active { background: var(--seg-active); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
 
   /* Folder chips */
   .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px; -webkit-overflow-scrolling: touch; }
-  .chip { flex: 0 0 auto; background: #fff; color: var(--ink); border: 1.5px solid var(--line); padding: 8px 14px; border-radius: 99px; font-size: .9rem; }
+  .chip { flex: 0 0 auto; background: var(--card); color: var(--ink); border: 1.5px solid var(--line); padding: 8px 14px; border-radius: 99px; font-size: .9rem; }
   .chip.active { background: var(--teal); color: #fff; border-color: var(--teal); }
   .chip.add { background: transparent; border-style: dashed; color: var(--teal-dark); }
   .folder-actions { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -154,18 +184,20 @@
     font-weight: 700;
     padding: 3px 9px;
     border-radius: 99px;
-    background: #efece6;
+    background: var(--chip);
     color: var(--muted);
   }
   .badge.public { background: var(--teal-soft); color: var(--teal-dark); }
   button.badge { cursor: pointer; }
+  .mini { height: 6px; background: var(--bar); border-radius: 99px; overflow: hidden; margin-top: 9px; }
+  .mini > div { height: 100%; background: var(--green); border-radius: 99px; }
   .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
   .empty .big { font-size: 2.2rem; }
 
   /* Visibility picker */
   .vis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .vis button {
-    background: #fff; color: var(--ink);
+    background: var(--surface); color: var(--ink);
     border: 2px solid var(--line);
     text-align: left; padding: 12px;
     display: flex; flex-direction: column; gap: 2px;
@@ -174,9 +206,9 @@
   .vis button.active { border-color: var(--teal); background: var(--teal-soft); }
 
   /* Auth */
-  .authtabs { display: flex; background: #efece6; border-radius: 14px; padding: 4px; gap: 4px; margin-bottom: 8px; }
+  .authtabs { display: flex; background: var(--chip); border-radius: 14px; padding: 4px; gap: 4px; margin-bottom: 8px; }
   .authtabs button { flex: 1; background: transparent; color: var(--muted); }
-  .authtabs button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+  .authtabs button.active { background: var(--seg-active); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
   .msg { margin-top: 12px; font-size: .9rem; color: var(--red); min-height: 1.2em; }
   .msg.ok { color: var(--green); }
 
@@ -185,9 +217,10 @@
   .study-top .t { min-width: 0; }
   #sTitle { font-weight: 700; font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #sMeta { color: var(--muted); font-size: .8rem; margin-top: 2px; }
+  .modes { margin-bottom: 14px; }
   .stats-row { display: flex; justify-content: space-between; align-items: center; font-size: .9rem; color: var(--muted); margin-bottom: 8px; }
   .stats-row strong { color: var(--ink); }
-  .progress { height: 10px; background: #e9e4da; border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+  .progress { height: 10px; background: var(--bar); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
   .progress > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--teal), #14a39a); border-radius: 99px; transition: width .35s ease; }
 
   .scene { perspective: 1200px; margin-bottom: 14px; }
@@ -205,13 +238,30 @@
     backface-visibility: hidden; -webkit-backface-visibility: hidden;
     font-size: 1.45rem; line-height: 1.35;
     overflow: auto;
-    word-wrap: break-word; overflow-wrap: anywhere;
+    overflow-wrap: anywhere;
   }
   .face.long { font-size: 1.1rem; }
-  .face.back { transform: rotateY(180deg); background: linear-gradient(160deg, #fff, var(--teal-soft)); }
+  .face.back { transform: rotateY(180deg); background: linear-gradient(160deg, var(--card), var(--teal-soft)); }
   .face .label { position: absolute; top: 14px; left: 0; right: 0; font-size: .72rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); }
   .face.back .label { color: var(--teal-dark); }
   .hint { text-align: center; color: var(--muted); font-size: .85rem; margin: 6px 0 16px; }
+
+  .qlabel { font-size: .72rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-bottom: 8px; }
+  .qtext { font-size: 1.4rem; line-height: 1.35; margin-bottom: 18px; overflow-wrap: anywhere; }
+  .feedback { margin-top: 10px; min-height: 1.4em; font-weight: 600; overflow-wrap: anywhere; }
+  .feedback.ok { color: var(--green); }
+  .feedback.bad { color: var(--red); }
+  .opts { display: grid; gap: 10px; }
+  .opt {
+    background: var(--surface); color: var(--ink);
+    border: 2px solid var(--line);
+    text-align: left; font-weight: 500; font-size: 1rem;
+    padding: 14px; overflow-wrap: anywhere;
+  }
+  .opt:disabled { opacity: 1; }
+  .opt.right { border-color: var(--green); background: rgba(22,163,74,.16); }
+  .opt.wrong { border-color: var(--coral); background: var(--coral-soft); }
+
   .done { text-align: center; padding: 30px 20px; margin-bottom: 14px; }
   .done .big { font-size: 2.4rem; }
   .done h2 { margin: 8px 0 6px; }
@@ -222,35 +272,38 @@
   .ref h3 { margin: 0 0 6px; font-size: .95rem; }
   .ref div { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .92rem; line-height: 1.5; }
   .ref a { color: var(--teal-dark); }
+  .kbd { text-align: center; color: var(--muted); font-size: .78rem; margin-top: 14px; }
 
   /* Modal + toast */
-  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 20; }
-  .modal { background: #fff; border-radius: var(--radius); padding: 20px; width: 100%; max-width: 380px; }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 20; }
+  .modal { background: var(--card); border-radius: var(--radius); padding: 20px; width: 100%; max-width: 380px; border: 1px solid var(--line); }
   .modal h3 { margin: 0 0 12px; }
   .toast {
     position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%);
-    background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 99px; font-size: .9rem;
+    background: #1c2526; color: #fff; border: 1px solid #3a4845;
+    padding: 10px 16px; border-radius: 99px; font-size: .9rem;
     opacity: 0; pointer-events: none; transition: opacity .2s ease; max-width: 90vw; text-align: center; z-index: 30;
   }
   .toast.show { opacity: 1; }
+  @media (hover: none) { .kbd { display: none; } }
 </style>
 </head>
 <body>
 <header>
   <div class="hrow">
     <div>
-      <h1>Study Cards</h1>
+      <h1 id="brand">Study Cards</h1>
       <p>Free flashcards. No subscriptions.</p>
     </div>
     <div id="who" class="who hidden">
       <span id="whoName"></span>
-      <button id="logoutBtn">Log out</button>
+      <button id="logoutBtn" type="button">Log out</button>
     </div>
   </div>
 </header>
 
 <main>
-  <!-- Setup message (shown until the Supabase keys are added) -->
+  <!-- Setup message (shown only if the Supabase keys are missing) -->
   <section id="v-setup" class="panel hidden">
     <h2>One more setup step</h2>
     <p class="lead">This app needs its database connected. Open <b>index.html</b> and paste your Supabase project URL and anon key into the two lines at the top of the script (<span class="example">SUPABASE_URL</span> and <span class="example">SUPABASE_ANON_KEY</span>).</p>
@@ -269,7 +322,7 @@
       </div>
       <label for="email">Email</label>
       <input id="email" type="email" autocomplete="email" required>
-      <label for="password">Password <span class="opt">(at least 6 characters)</span></label>
+      <label for="password">Password <span class="opt-note">(at least 6 characters)</span></label>
       <input id="password" type="password" autocomplete="current-password" required>
       <div class="btns"><button id="authBtn" type="submit">Log in</button></div>
       <div id="authMsg" class="msg" role="alert"></div>
@@ -294,7 +347,7 @@
     <label for="eFolder">Folder</label>
     <select id="eFolder"></select>
 
-    <label for="eRef">Reference <span class="opt">(link or note, optional)</span></label>
+    <label for="eRef">Reference <span class="opt-note">(link or note, optional)</span></label>
     <textarea id="eRef" class="short" placeholder="e.g. Textbook p.42, or https://example.com/notes"></textarea>
 
     <label>Who can see this set?</label>
@@ -304,8 +357,9 @@
     </div>
 
     <label for="eCards">Cards</label>
-    <p class="lead">One card per line, written as <span class="example">term - answer</span></p>
+    <p class="lead">One card per line: <span class="example">term - answer</span>. You can also paste straight from a Quizlet export (term and answer separated by a tab).</p>
     <textarea id="eCards" placeholder="Photosynthesis - Plants turning light into energy&#10;Mitochondria - Powerhouse of the cell"></textarea>
+    <div id="eCount" class="count"></div>
 
     <div class="btns">
       <button id="saveBtn" type="button">Save set</button>
@@ -324,34 +378,68 @@
       </div>
     </div>
 
+    <div class="seg modes" id="modes">
+      <button type="button" data-mode="flash" class="active">Flashcards</button>
+      <button type="button" data-mode="write">Write</button>
+      <button type="button" data-mode="choice">Choice</button>
+    </div>
+
     <div class="stats-row">
       <span id="stats"></span>
       <span id="remaining"></span>
     </div>
     <div class="progress"><div id="bar"></div></div>
 
+    <!-- Flashcards -->
     <div id="scene" class="scene">
       <div class="card" id="cardEl">
-        <div class="face front"><span class="label">Term</span><span id="frontText"></span></div>
-        <div class="face back"><span class="label">Answer</span><span id="backText"></span></div>
+        <div class="face front"><span class="label" id="frontLabel">Term</span><span id="frontText"></span></div>
+        <div class="face back"><span class="label" id="backLabel">Answer</span><span id="backText"></span></div>
       </div>
     </div>
+    <p class="hint" id="hint">Tap the card to flip it</p>
+    <div class="btns grow" id="studyBtns">
+      <button class="notyet" id="notYetBtn" type="button">Not yet</button>
+      <button class="got" id="gotItBtn" type="button">Got it</button>
+    </div>
+    <div class="kbd" id="kbd">Keys: Space = flip · → = got it · ← = not yet</div>
+
+    <!-- Write mode -->
+    <div id="writeBox" class="panel hidden">
+      <div class="qlabel" id="wLabel">Term</div>
+      <div class="qtext" id="wPrompt"></div>
+      <form id="wForm" autocomplete="off">
+        <input id="wInput" placeholder="Type the answer" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer">
+        <div id="wFeedback" class="feedback" role="status"></div>
+        <div class="btns grow" id="wCheckRow"><button type="submit" id="wCheck">Check</button></div>
+        <div class="btns grow hidden" id="wWrongBtns">
+          <button type="button" class="ghost" id="wRight">I was right</button>
+          <button type="submit" id="wContinue" class="notyet">Continue</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Multiple choice -->
+    <div id="choiceBox" class="panel hidden">
+      <div class="qlabel" id="cLabel">Term</div>
+      <div class="qtext" id="cPrompt"></div>
+      <div class="opts" id="opts"></div>
+      <div id="cFeedback" class="feedback" role="status"></div>
+      <div class="btns grow hidden" id="cNext"><button type="button" id="cContinue" class="notyet">Continue</button></div>
+    </div>
+
     <div id="doneBox" class="panel done hidden">
       <div class="big" id="doneIcon">🎉</div>
       <h2 id="doneTitle">All done!</h2>
       <p id="doneText"></p>
     </div>
-    <p class="hint" id="hint">Tap the card to flip it</p>
-
-    <div class="btns grow" id="studyBtns">
-      <button class="notyet" id="notYetBtn" type="button">Not yet</button>
-      <button class="got" id="gotItBtn" type="button">Got it</button>
-    </div>
 
     <div class="tools">
       <button class="ghost" id="flipBtn" type="button">Flip</button>
+      <button class="ghost" id="swapBtn" type="button" aria-pressed="false">⇄ Answer first</button>
       <button class="ghost" id="shuffleBtn" type="button">Shuffle</button>
       <button class="ghost" id="resetBtn" type="button">Reset progress</button>
+      <button class="ghost hidden" id="linkBtn" type="button">Copy link</button>
       <button class="ghost hidden" id="studyEditBtn" type="button">Edit set</button>
       <button class="ghost hidden" id="studyCopyBtn" type="button">Copy to my library</button>
     </div>
@@ -379,23 +467,36 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-// ====== PASTE YOUR SUPABASE DETAILS HERE ======
+// ====== SUPABASE DETAILS ======
 const SUPABASE_URL = 'https://troyythlortljlvmyslj.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRyb3l5dGhsb3J0bGpsdm15c2xqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTMxNTIsImV4cCI6MjExMTcyOTE1Mn0.XhUiZiG5QNHjBCH4VjxHezt-ctnYutIi0Srt9kSF4go';
 // (The anon key is meant to be public. Your data is protected by the rules in supabase-setup.sql.)
-// ==============================================
+// ==============================
 
 const $ = id => document.getElementById(id);
 const configured = /^https:\/\//.test(SUPABASE_URL) && !SUPABASE_ANON_KEY.startsWith('PASTE');
 let sb = null;
 let user = null;
+let view = 'auth';
 
-const S = { tab: 'mine', folder: 'all', folders: [], sets: [], explore: [], search: '' };
+const S = { tab: 'mine', folder: 'all', folders: [], sets: [], explore: [], known: {}, search: '' };
 let cur = null;        // set being studied: { set, cards, queue }
 let showBack = false;
 let editingId = null;  // id of set being edited, or null for a new set
 let editCards = [];    // cards that existed when the editor opened
 let editPublic = false;
+let pendingSet = parseHash();
+
+// Remembered on this device only (study mode, answer-first)
+function pref(key, value) {
+  try {
+    if (value === undefined) return localStorage.getItem('sc_' + key);
+    localStorage.setItem('sc_' + key, value);
+  } catch (e) { /* storage can be blocked; the app still works */ }
+  return null;
+}
+let mode = ['flash', 'write', 'choice'].includes(pref('mode')) ? pref('mode') : 'flash';
+let swap = pref('swap') === '1';
 
 /* ---------- helpers ---------- */
 function h(tag, props, ...kids) {
@@ -415,7 +516,7 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove('show'), 2400);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
 function linkify(text, container) {
@@ -444,6 +545,7 @@ function askText(title, initial) {
 }
 
 function show(name) {
+  view = name;
   for (const v of ['setup', 'auth', 'library', 'edit', 'study']) {
     $('v-' + v).classList.toggle('hidden', v !== name);
   }
@@ -451,30 +553,58 @@ function show(name) {
   window.scrollTo(0, 0);
 }
 
+function parseHash() {
+  const m = location.hash.match(/^#set=([0-9a-f-]{36})$/i);
+  return m ? m[1] : null;
+}
+
 function cardCount(s) {
   return (s.cards && s.cards[0] && s.cards[0].count) || 0;
 }
 
+function shuffleArr(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* One card per line. "term - answer", or term TAB answer (what a Quizlet export gives you). */
+function splitLine(line) {
+  const t = line.indexOf('\t');
+  if (t >= 0) return [line.slice(0, t), line.slice(t + 1).replace(/\t+/g, ' ')];
+  const m = line.match(/^(.*?)\s+[-–—]\s+(.*)$/);
+  return m ? [m[1], m[2]] : null;
+}
+
 function parseCards(text) {
-  return text.split('\n')
-    .map(l => l.trim())
-    .filter(l => l.includes(' - '))
-    .map(l => {
-      const i = l.indexOf(' - ');
-      return { front: l.slice(0, i).trim(), back: l.slice(i + 3).trim() };
-    })
-    .filter(c => c.front && c.back);
+  const cards = [];
+  let skipped = 0;
+  text.split('\n').forEach(raw => {
+    const line = raw.trim();
+    if (!line) return;
+    const parts = splitLine(line);
+    const front = parts && parts[0].trim();
+    const back = parts && parts[1].trim();
+    if (front && back) cards.push({ front, back }); else skipped++;
+  });
+  return { cards, skipped };
+}
+
+function joinLine(c) {
+  return /\s[-–—]\s/.test(c.front) ? c.front + '\t' + c.back : c.front + ' - ' + c.back;
 }
 
 /* ---------- accounts ---------- */
 let authMode = 'login';
-function setAuthMode(mode) {
-  authMode = mode;
-  $('tabLogin').classList.toggle('active', mode === 'login');
-  $('tabSignup').classList.toggle('active', mode === 'signup');
-  $('nameRow').classList.toggle('hidden', mode !== 'signup');
-  $('authBtn').textContent = mode === 'login' ? 'Log in' : 'Create account';
-  $('password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+function setAuthMode(m) {
+  authMode = m;
+  $('tabLogin').classList.toggle('active', m === 'login');
+  $('tabSignup').classList.toggle('active', m === 'signup');
+  $('nameRow').classList.toggle('hidden', m !== 'signup');
+  $('authBtn').textContent = m === 'login' ? 'Log in' : 'Create account';
+  $('password').autocomplete = m === 'login' ? 'current-password' : 'new-password';
   setAuthMsg('');
 }
 
@@ -486,6 +616,7 @@ function setAuthMsg(text, ok) {
 async function onAuthSubmit(e) {
   e.preventDefault();
   setAuthMsg('');
+  if (!sb) { setAuthMsg('Could not connect. Check your internet and refresh.'); return; }
   const email = $('email').value.trim();
   const password = $('password').value;
   $('authBtn').disabled = true;
@@ -521,7 +652,7 @@ async function logout() {
   await sb.auth.signOut();
   user = null;
   cur = null;
-  S.folders = []; S.sets = []; S.explore = []; S.folder = 'all'; S.tab = 'mine';
+  S.folders = []; S.sets = []; S.explore = []; S.known = {}; S.folder = 'all'; S.tab = 'mine';
   setAuthMode('login');
   show('auth');
 }
@@ -529,19 +660,31 @@ async function logout() {
 async function enterApp() {
   const { data } = await sb.from('profiles').select('display_name').eq('id', user.id).maybeSingle();
   $('whoName').textContent = (data && data.display_name) || (user.email || '').split('@')[0];
+  if (pendingSet) {
+    const id = pendingSet;
+    pendingSet = null;
+    history.replaceState(null, '', location.pathname + location.search);
+    return openStudy(id);
+  }
   await openLibrary();
 }
 
 /* ---------- library ---------- */
 async function loadMine() {
-  const [f, s] = await Promise.all([
+  const [f, s, p] = await Promise.all([
     sb.from('folders').select('*').order('name'),
-    sb.from('sets').select('*, cards(count)').eq('user_id', user.id).order('updated_at', { ascending: false })
+    sb.from('sets').select('*, cards(count)').eq('user_id', user.id).order('updated_at', { ascending: false }),
+    sb.from('progress').select('card_id, cards(set_id)').eq('known', true)
   ]);
   if (f.error) toast(f.error.message);
   if (s.error) toast(s.error.message);
   S.folders = f.data || [];
   S.sets = s.data || [];
+  S.known = {};
+  (p.data || []).forEach(r => {
+    const c = Array.isArray(r.cards) ? r.cards[0] : r.cards;
+    if (c && c.set_id) S.known[c.set_id] = (S.known[c.set_id] || 0) + 1;
+  });
   if (S.folder !== 'all' && S.folder !== 'none' && !S.folders.some(x => x.id === S.folder)) S.folder = 'all';
 }
 
@@ -560,6 +703,7 @@ async function loadExplore() {
 
 async function openLibrary() {
   show('library');
+  $('libBody').replaceChildren(h('div', { class: 'empty' }, 'Loading…'));
   await loadMine();
   if (S.tab === 'explore') await loadExplore();
   renderLibrary();
@@ -613,11 +757,13 @@ function renderMine(body) {
 
   list.forEach(s => {
     const folder = S.folders.find(f => f.id === s.folder_id);
+    const total = cardCount(s);
+    const known = Math.min(S.known[s.id] || 0, total);
     body.append(h('div', { class: 'item' },
       h('div', { class: 'item-main', onclick: () => openStudy(s.id) },
         h('div', { class: 'item-title' }, s.title),
         h('div', { class: 'item-meta' },
-          cardCount(s) + ' cards',
+          known ? known + '/' + total + ' known' : total + ' cards',
           h('button', {
             type: 'button',
             class: 'badge' + (s.is_public ? ' public' : ''),
@@ -625,7 +771,9 @@ function renderMine(body) {
             onclick: ev => { ev.stopPropagation(); toggleVisibility(s); }
           }, s.is_public ? '🌍 Public' : '🔒 Private'),
           folder ? '📁 ' + folder.name : null
-        )
+        ),
+        known ? h('div', { class: 'mini', title: known + ' of ' + total + ' known' },
+          h('div', { style: 'width:' + Math.round(known / total * 100) + '%' })) : null
       ),
       h('button', { type: 'button', class: 'ghost small', onclick: () => openEdit(s.id) }, 'Edit')
     ));
@@ -633,7 +781,7 @@ function renderMine(body) {
 }
 
 function renderExplore(body) {
-  const input = h('input', { type: 'search', placeholder: 'Search public sets by title', value: S.search });
+  const input = h('input', { type: 'search', placeholder: 'Search public sets by title', value: S.search, 'aria-label': 'Search public sets' });
   body.append(h('form', {
     class: 'search',
     onsubmit: async e => { e.preventDefault(); S.search = input.value.trim(); await loadExplore(); renderLibrary(); }
@@ -711,6 +859,14 @@ function setVisibilityButtons() {
   $('visPublic').classList.toggle('active', editPublic);
 }
 
+function updateCount() {
+  const { cards, skipped } = parseCards($('eCards').value);
+  const el = $('eCount');
+  el.textContent = cards.length + (cards.length === 1 ? ' card' : ' cards') +
+    (skipped ? ' · ' + skipped + (skipped === 1 ? ' line' : ' lines') + ' skipped (needs "term - answer")' : '');
+  el.classList.toggle('warn', skipped > 0);
+}
+
 async function openEdit(id) {
   editingId = id;
   editCards = [];
@@ -730,20 +886,22 @@ async function openEdit(id) {
 
   editPublic = set ? !!set.is_public : false;
   setVisibilityButtons();
+  updateCount();
   show('edit');
 
   if (set) {
     const { data, error } = await sb.from('cards').select('*').eq('set_id', id).order('position');
     if (error) return toast(error.message);
     editCards = data || [];
-    $('eCards').value = editCards.map(c => c.front + ' - ' + c.back).join('\n');
+    $('eCards').value = editCards.map(joinLine).join('\n');
+    updateCount();
   }
 }
 
 async function saveSet() {
   const title = $('eTitle').value.trim();
   if (!title) return toast('Give your set a title');
-  const parsed = parseCards($('eCards').value);
+  const { cards: parsed, skipped } = parseCards($('eCards').value);
   if (!parsed.length) return toast('Add at least one card: term - answer');
 
   $('saveBtn').disabled = true;
@@ -793,7 +951,7 @@ async function saveSet() {
       if (error) throw error;
     }
 
-    toast('Saved');
+    toast(skipped ? 'Saved. ' + skipped + ' line(s) skipped' : 'Saved');
     await openLibrary();
   } catch (err) {
     toast(err.message || 'Could not save. Try again.');
@@ -839,12 +997,17 @@ async function copySet(id) {
 }
 
 /* ---------- study ---------- */
+const promptOf = c => swap ? c.back : c.front;
+const answerOf = c => swap ? c.front : c.back;
+const norm = s => s.trim().toLowerCase().replace(/\s+/g, ' ');
+const stripAccents = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+
 async function openStudy(id) {
   show('study');
   $('sTitle').textContent = 'Loading…';
   $('sMeta').textContent = '';
   const { data: set, error } = await sb.from('sets').select('*, profiles(display_name)').eq('id', id).single();
-  if (error) { toast(error.message); return openLibrary(); }
+  if (error || !set) { toast('Could not open that set. It may be private or deleted.'); return openLibrary(); }
   const { data: cards, error: cerr } = await sb.from('cards').select('*').eq('set_id', id).order('position');
   if (cerr) { toast(cerr.message); return openLibrary(); }
 
@@ -866,6 +1029,7 @@ async function openStudy(id) {
     : 'by ' + (author || 'someone') + ' · public';
   $('studyEditBtn').classList.toggle('hidden', !mine);
   $('studyCopyBtn').classList.toggle('hidden', mine);
+  $('linkBtn').classList.toggle('hidden', !set.is_public);
 
   if (set.reference) {
     linkify(set.reference, $('refText'));
@@ -876,6 +1040,14 @@ async function openStudy(id) {
   showCurrent();
 }
 
+function distinctAnswers() {
+  return new Set(cur.cards.map(answerOf)).size;
+}
+
+function effMode() {
+  return (mode === 'choice' && distinctAnswers() < 2) ? 'flash' : mode;
+}
+
 function setFlipped(on) {
   showBack = on;
   $('cardEl').classList.toggle('flipped', on);
@@ -884,18 +1056,26 @@ function setFlipped(on) {
 function showCurrent() {
   const total = cur.cards.length;
   const known = cur.cards.filter(c => c.known).length;
-  $('stats').innerHTML = '';
-  $('stats').append(h('strong', null, String(known)), ' of ' + total + ' known');
+  $('stats').replaceChildren(h('strong', null, String(known)), ' of ' + total + ' known');
   $('remaining').textContent = cur.queue.length + ' left';
   $('bar').style.width = (total ? Math.round(known / total * 100) : 0) + '%';
-  setFlipped(false);
 
   const c = cur.queue[0];
   const live = !!c;
-  $('scene').classList.toggle('hidden', !live);
-  $('hint').classList.toggle('hidden', !live);
-  $('studyBtns').classList.toggle('hidden', !live);
-  $('flipBtn').disabled = !live;
+  const m = effMode();
+
+  document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  $('swapBtn').classList.toggle('on', swap);
+  $('swapBtn').setAttribute('aria-pressed', String(swap));
+
+  const flash = live && m === 'flash';
+  $('scene').classList.toggle('hidden', !flash);
+  $('hint').classList.toggle('hidden', !flash);
+  $('studyBtns').classList.toggle('hidden', !flash);
+  $('kbd').classList.toggle('hidden', !flash);
+  $('flipBtn').classList.toggle('hidden', m !== 'flash');
+  $('writeBox').classList.toggle('hidden', !(live && m === 'write'));
+  $('choiceBox').classList.toggle('hidden', !(live && m === 'choice'));
   $('shuffleBtn').disabled = !live;
   $('doneBox').classList.toggle('hidden', live);
 
@@ -912,16 +1092,114 @@ function showCurrent() {
     return;
   }
 
-  $('frontText').textContent = c.front;
-  $('backText').textContent = c.back;
-  $('cardEl').querySelector('.front').classList.toggle('long', c.front.length > 80);
-  $('cardEl').querySelector('.back').classList.toggle('long', c.back.length > 80);
+  if (m === 'flash') renderFlash(c);
+  else if (m === 'write') renderWrite(c);
+  else renderChoice(c);
+}
+
+/* Flashcards */
+function renderFlash(c) {
+  setFlipped(false);
+  $('frontLabel').textContent = swap ? 'Answer' : 'Term';
+  $('backLabel').textContent = swap ? 'Term' : 'Answer';
+  $('frontText').textContent = promptOf(c);
+  $('backText').textContent = answerOf(c);
+  $('cardEl').querySelector('.front').classList.toggle('long', promptOf(c).length > 80);
+  $('cardEl').querySelector('.back').classList.toggle('long', answerOf(c).length > 80);
 }
 
 function flip() {
-  if (cur && cur.queue[0]) setFlipped(!showBack);
+  if (cur && cur.queue[0] && effMode() === 'flash') setFlipped(!showBack);
 }
 
+/* Write mode */
+let writeState = 'asking';
+function renderWrite(c) {
+  writeState = 'asking';
+  $('wLabel').textContent = swap ? 'Answer' : 'Term';
+  $('wPrompt').textContent = promptOf(c);
+  const inp = $('wInput');
+  inp.value = '';
+  inp.readOnly = false;
+  $('wFeedback').textContent = '';
+  $('wFeedback').className = 'feedback';
+  $('wCheckRow').classList.remove('hidden');
+  $('wWrongBtns').classList.add('hidden');
+  inp.focus({ preventScroll: true });
+}
+
+function onWriteSubmit(e) {
+  e.preventDefault();
+  const c = cur && cur.queue[0];
+  if (!c || writeState === 'busy') return;
+  if (writeState === 'wrong') { notYet(); return; }
+
+  const given = norm($('wInput').value);
+  if (!given) return;
+  const ans = answerOf(c);
+  const fb = $('wFeedback');
+  $('wInput').readOnly = true;
+
+  if (given === norm(ans)) {
+    writeState = 'busy';
+    fb.textContent = '✓ Correct';
+    fb.className = 'feedback ok';
+    const token = cur;
+    setTimeout(() => { if (cur === token && cur.queue[0] === c) gotIt(); }, 650);
+  } else {
+    writeState = 'wrong';
+    const close = stripAccents(given) === stripAccents(norm(ans));
+    fb.textContent = (close ? 'Close! Check the accents: ' : 'Not quite. Answer: ') + ans;
+    fb.className = 'feedback bad';
+    $('wCheckRow').classList.add('hidden');
+    $('wWrongBtns').classList.remove('hidden');
+    $('wContinue').focus({ preventScroll: true });
+  }
+}
+
+/* Multiple choice */
+function renderChoice(c) {
+  $('cLabel').textContent = swap ? 'Answer' : 'Term';
+  $('cPrompt').textContent = promptOf(c);
+  $('cFeedback').textContent = '';
+  $('cFeedback').className = 'feedback';
+  $('cNext').classList.add('hidden');
+
+  const correct = answerOf(c);
+  const others = shuffleArr([...new Set(cur.cards.filter(x => x !== c).map(answerOf))].filter(a => a !== correct));
+  const options = shuffleArr([correct, ...others.slice(0, 3)]);
+
+  const box = $('opts');
+  box.replaceChildren();
+  options.forEach(o => {
+    const b = h('button', { type: 'button', class: 'opt' }, o);
+    b.addEventListener('click', () => pickOption(b, o, correct, c));
+    box.append(b);
+  });
+}
+
+function pickOption(btn, value, correct, c) {
+  const all = [...$('opts').children];
+  all.forEach(x => { x.disabled = true; });
+  const fb = $('cFeedback');
+  if (value === correct) {
+    btn.classList.add('right');
+    fb.textContent = '✓ Correct';
+    fb.className = 'feedback ok';
+    const token = cur;
+    setTimeout(() => { if (cur === token && cur.queue[0] === c) gotIt(); }, 700);
+  } else {
+    btn.classList.add('wrong');
+    const right = all.find(x => x.textContent === correct);
+    if (right) right.classList.add('right');
+    fb.textContent = 'Not quite';
+    fb.className = 'feedback bad';
+    $('cNext').classList.remove('hidden');
+    $('cContinue').focus({ preventScroll: true });
+  }
+}
+
+/* Marking cards (used by every mode) */
 async function gotIt() {
   const c = cur && cur.queue[0];
   if (!c) return;
@@ -941,11 +1219,7 @@ function notYet() {
 }
 
 function shuffle() {
-  const q = cur.queue;
-  for (let i = q.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [q[i], q[j]] = [q[j], q[i]];
-  }
+  shuffleArr(cur.queue);
   showCurrent();
   toast('Shuffled');
 }
@@ -963,6 +1237,17 @@ async function resetProgress() {
   toast('Progress reset');
 }
 
+async function copyLink() {
+  if (!cur) return;
+  const url = location.origin + location.pathname + '#set=' + cur.set.id;
+  try {
+    await navigator.clipboard.writeText(url);
+    toast('Link copied. Anyone with an account can open it.');
+  } catch (e) {
+    prompt('Copy this link:', url);
+  }
+}
+
 /* ---------- wire up ---------- */
 $('cardEl').addEventListener('click', flip);
 $('flipBtn').onclick = flip;
@@ -971,8 +1256,27 @@ $('notYetBtn').onclick = notYet;
 $('shuffleBtn').onclick = shuffle;
 $('resetBtn').onclick = resetProgress;
 $('backBtn').onclick = openLibrary;
+$('linkBtn').onclick = copyLink;
 $('studyEditBtn').onclick = () => openEdit(cur.set.id);
 $('studyCopyBtn').onclick = () => copySet(cur.set.id);
+$('brand').onclick = () => { if (user) openLibrary(); };
+
+$('modes').addEventListener('click', e => {
+  const b = e.target.closest('button[data-mode]');
+  if (!b) return;
+  mode = b.dataset.mode;
+  pref('mode', mode);
+  if (cur) showCurrent();
+});
+$('swapBtn').onclick = () => {
+  swap = !swap;
+  pref('swap', swap ? '1' : '0');
+  if (cur) showCurrent();
+};
+
+$('wForm').addEventListener('submit', onWriteSubmit);
+$('wRight').onclick = () => { if (cur && cur.queue[0]) gotIt(); };
+$('cContinue').onclick = notYet;
 
 $('tabLogin').onclick = () => setAuthMode('login');
 $('tabSignup').onclick = () => setAuthMode('signup');
@@ -984,19 +1288,46 @@ $('tabExplore').onclick = async () => { S.tab = 'explore'; await loadExplore(); 
 
 $('visPrivate').onclick = () => { editPublic = false; setVisibilityButtons(); };
 $('visPublic').onclick = () => { editPublic = true; setVisibilityButtons(); };
+$('eCards').addEventListener('input', updateCount);
 $('saveBtn').onclick = saveSet;
 $('cancelEdit').onclick = openLibrary;
 $('deleteSet').onclick = deleteSet;
 
+// Keyboard shortcuts for flashcards on a computer
+document.addEventListener('keydown', e => {
+  if (view !== 'study' || !cur || !cur.queue[0] || effMode() !== 'flash') return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if ((e.key === ' ' || e.key === 'Enter') && tag === 'BUTTON') return;
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); gotIt(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); notYet(); }
+});
+
+window.addEventListener('unhandledrejection', () => {
+  toast('Something went wrong. Check your connection and try again.');
+});
+
 (async function start() {
-  if (!configured || !window.supabase) { show('setup'); return; }
-  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  const { data } = await sb.auth.getSession();
-  if (data && data.session) {
-    user = data.session.user;
-    await enterApp();
-  } else {
+  if (!configured) { show('setup'); return; }
+  if (!window.supabase) {
     show('auth');
+    setAuthMsg('Could not load the app. Check your internet and refresh.');
+    return;
+  }
+  try {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const { data } = await sb.auth.getSession();
+    if (data && data.session) {
+      user = data.session.user;
+      await enterApp();
+    } else {
+      show('auth');
+    }
+  } catch (e) {
+    show('auth');
+    setAuthMsg('Could not connect. Check your internet and refresh.');
   }
 })();
 </script>
